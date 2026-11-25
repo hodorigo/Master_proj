@@ -14,10 +14,9 @@ prepare_diet_data <- function(df,
                               ignore_cols = NULL,
                               id_col = NULL,
                               clean_names = TRUE) {
-  
-  df <- as.data.frame(df)
-  
-  if (clean_names) {
+  data.frame(df)
+
+   (can_mes) {
     names(df) <- names(df) |>
       trimws() |>
       tolower() |>
@@ -25,24 +24,24 @@ prepare_diet_data <- function(df,
       gsub("_+", "_", x = _) |>
       gsub("^_|_$", "", x = _)
   }
-  
-  metadata_cols <- intersect(metadata_cols, names(df))
-  diet_cols     <- intersect(diet_cols, names(df))
-  ignore_cols   <- intersect(ignore_cols %||% character(0), names(df))
-  
-  if (length(diet_cols) == 0) {
-    stop("No diet columns were found in the dataset.")
+
+  medata_ls <-ntersect(metadata_cols, names(df))
+  diet_cols <- intet(diet_, names)
+  ignore_cols <- intersecignore_cols||% charact(0), names(df))
+
+  if (lengthiet_cols) ==  {
+    stop(" diet columns were found in the dataset.")
   }
-  
-  if (length(metadata_cols) == 0) {
-    warning("No metadata columns were supplied or found.")
+
+  if (length(madata_cols) ==  {
+    warning(o metadata columns were supplied or found.")
   }
-  
-  selected_cols <- unique(c(metadata_cols, diet_cols, ignore_cols))
+
+  selected_cols  unique(c(metadatcols, diet_cols, nore_cols))
   out <- df[, selected_cols, drop = FALSE]
-  
-  if (!is.null(id_col)) {
-    id_col <- tolower(gsub("[^a-z0-9]+", "_", id_col))
+
+  if (!is.null(id_l)) {
+    id_col <-olower(gsub("[^a-z0]+", "_", id_col))
     if (!id_col %in% names(out)) {
       stop("id_col was not found in the data.")
     }
@@ -50,265 +49,249 @@ prepare_diet_data <- function(df,
     out$.stomach_id <- seq_len(nrow(out))
     id_col <- ".stomach_id"
   }
-  
+
   diet_df <- out |>
-    mutate(across(all_of(diet_cols), ~ suppressWarnings(as.numeric(.x))))
-  
-  attr(diet_df, "metadata_cols") <- metadata_cols
-  attr(diet_df, "diet_cols") <- diet_cols
+  mutate(across(all_odiet_cols), ~ suppresarnings(as.numeric(.x))))
+
+  attr(diet_df, "metada_cols") <- metadata_co
+  attr(diet_df, "diet_ls") <- diet_cols
   attr(diet_df, "ignore_cols") <- ignore_cols
   attr(diet_df, "id_col") <- id_col
-  
+
   return(diet_df)
 }
 
-#### Convert wide prey columns to long format ####
-pivot_diet_long <- function(
-    df,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    prey_col_name = "prey_item",
-    value_col_name = "value",
-    remove_zero = TRUE,
-    remove_na = TRUE,
-    strip_prefix = NULL
-) {
-  
-  df <- as.data.frame(df)
-  
-  if (is.null(diet_cols)) {
-    diet_cols <- attr(df, "diet_cols")
+###Convert wide prey columnso long format ####
+pivot_et_long <- function(
+  df,
+  diet_cols = NULL,
+  icol = LL,
+  metadata_cols NL,
+  py_col_me = "prey_ite, valuc_name "value",
+  reme_ze = TE,
+  remo_na = TRUE, strip_prix =ULL
+)
+  df <- as.data.a(df)
+
+   (is.null(dt_c)) {
+    diet_l<- at(df, "diet_cols"  } if (is.null(id_c)) {
+  id_col <- attr(df, ol")
   }
-  
-  if (is.null(id_col)) {
-    id_col <- attr(df, "id_col")
+
+  if (is.null(tadata_cols)) {
+    medata_cols <attr(df, "metadata_cols")
   }
-  
-  if (is.null(metadata_cols)) {
-    metadata_cols <- attr(df, "metadata_cols")
+
+  if (isull(diet_co) || length(diet_cols) == 0) {   stop("diet_cols musbe supplied or available in at(df, 'diet_cols').")
   }
-  
-  if (is.null(diet_cols) || length(diet_cols) == 0) {
-    stop("diet_cols must be supplied or available in attr(df, 'diet_cols').")
+
+  if (is.null(id_col) || lenh(id_col) != 1) {
+    sto"id_col must be supplied or available in attr(df, 'id_co).")
   }
-  
-  if (is.null(id_col) || length(id_col) != 1) {
-    stop("id_col must be supplied or available in attr(df, 'id_col').")
-  }
-  
+
   if (!id_col %in% names(df)) {
-    stop("id_col was not found in df.")
+    stop("id_c was not und in df.")
   }
-  
-  missing_diet <- setdiff(diet_cols, names(df))
-  if (length(missing_diet) > 0) {
+
+  missing_diet <- setdiff(diet_cols, nam(df))
+  if (lengtmissing_diet) > 0) {
     stop(
-      "The following diet_cols were not found in df: ",
-      paste(missing_diet, collapse = ", ")
+      "Theollowing diet_colwere not found in df: ",
+      paste(missing_diet, collapse ", ")
     )
   }
-  
+
   if (is.null(metadata_cols)) {
-    metadata_cols <- character(0)
+    metadata_cols <- characte0)
   }
-  
+
   missing_meta <- setdiff(metadata_cols, names(df))
-  if (length(missing_meta) > 0) {
+   (lengtmissing_meta) > 0) {
     warning(
-      "The following metadata_cols were not found in df and will be ignored: ",
-      paste(missing_meta, collapse = ", ")
+      "The following tadata_ls were not found in df and will be ignored: ",
+      paste(missg_meta, collapse = ", ")
     )
     metadata_cols <- intersect(metadata_cols, names(df))
   }
-  
+
   keep_cols <- unique(c(id_col, metadata_cols, diet_cols))
-  
-  long_df <- df |>
+
+  londf <- df |>
     dplyr::select(dplyr::all_of(keep_cols)) |>
-    tidyr::pivot_longer(
+  tidyrpivot_longer(
       cols = dplyr::all_of(diet_cols),
-      names_to = prey_col_name,
+      nes_to prey_col_name,
       values_to = value_col_name,
-      values_drop_na = FALSE
+      valuedrop_na = FALSE
     )
-  
+
   if (!is.null(strip_prefix)) {
-    long_df[[prey_col_name]] <- ifelse(
+    long_df[[prey_col_name]] <- ifels
       startsWith(long_df[[prey_col_name]], strip_prefix),
-      substring(long_df[[prey_col_name]], nchar(strip_prefix) + 1),
-      long_df[[prey_col_name]]
+      substng(long_df[[prey_col_name]], nchar(strip_prefix) + 1),
+      long_df[[ey_col_name]]
     )
   }
-  
+
   if (remove_na) {
     long_df <- long_df |>
-      dplyr::filter(!is.na(.data[[value_col_name]]))
+      dplyr::filter(!is.nadata[[value_col_name]]))
   }
-  
+
   if (remove_zero) {
-    long_df <- long_df |>
-      dplyr::filter(.data[[value_col_name]] > 0)
+    long_df <- long_d|>
+      dplyr::filter(.data[alue_col_name]] > 0)
   }
-  
-  long_df <- tibble::as_tibble(long_df)
-  
-  return(long_df)
+
+  long_df <- tibb::as_tibble(long_df)
+
+  returlong_df)
 }
-#### Percentage of volume (V%) ####
-calc_v_percent <- function(
-    df,
-    group_cols = NULL,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    strip_prefix = NULL
-) {
-  
-  if (is.null(group_cols)) {
-    group_cols <- character(0)
-  }
-  
-  long_df <- pivot_diet_long(
-    df = df,
-    diet_cols = diet_cols,
-    id_col = id_col,
-    metadata_cols = metadata_cols,
-    prey_col_name = "prey_item",
-    value_col_name = "value",
-    remove_zero = TRUE,
-    remove_na = TRUE,
+#### Percentagof volume (V%) ####
+calc_v_percent <- funion(
+  d
+  group_cols = NULL,
+  dt_cols = NULL,
+  id_col = NULL,
+  metadatcols = LL,
+  rip_prefix = NULL
+) {  (is.null(group_cs)) {
+    group_cs <- chacter(0  }
+
+ g_df <- pivot_diet_lo(  df = df,
+    dietols = diet_cols,
+  id_col = id_co
+   eta_cols = metadata_col
+ prey_col_name = "py_item",
+    valucol_name = "value",
+  reve_zero = TRUE,
+    remove = TRUE,
     strip_prefix = strip_prefix
   )
-  
-  result <- long_df |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(group_cols, "prey_item")))) |>
+
+  result <- longf |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(c(group_cols, "prey_item")) |>
     dplyr::summarise(
       total_volume = sum(value, na.rm = TRUE),
-      .groups = "drop_last"
+      .groups = "drop_st"
     ) |>
     dplyr::mutate(
       group_total_volume = sum(total_volume, na.rm = TRUE),
-      v_percent = ifelse(
+     _percent = ifelse(
         group_total_volume > 0,
         100 * total_volume / group_total_volume,
         NA_real_
       )
     ) |>
     dplyr::ungroup()
-  
+
   return(result)
 }
 
 #### Frequency of occurrence (FO%) ####
 calc_fo_percent <- function(
-    df,
-    group_cols = NULL,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    strip_prefix = NULL
-) {
-  
-  if (is.null(group_cols)) {
-    group_cols <- character(0)
+  df,
+  gup_cols = NULL,
+  diet_cols = NULL,
+  id_col = NULL,
+  metadata_cols = NULL,
+  strip_prefix NULL
+)
+if (is.null(group_ls)) {
+    group_col<- character(0)
+ 
+
+  if (is.null(id_col))
+    id_col <attr(d ol")
   }
-  
-  if (is.null(id_col)) {
-    id_col <- attr(df, "id_col")
-  }
-  
-  long_df <- pivot_diet_long(
-    df = df,
-    diet_cols = diet_cols,
-    id_col = id_col,
-    metadata_cols = metadata_cols,
-    prey_col_name = "prey_item",
-    value_col_name = "value",
-    remove_zero = TRUE,
-    remove_na = TRUE,
-    strip_prefix = strip_prefix
+
+  long_d<- pivot_diet_long(
+  df = df,
+    di_ls = diet_cols,
+    id_l = id_col,
+  metada_c = metada_cols,
+  prey_col_name = "preitem",
+    value_lame = "value",
+    remo_zero = TRUE,
+    remove_n TRUE,
+  strip_prefix = strip_prefix
   )
-  
-  total_stomachs <- df |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) |>
+
+  total_stomachs <-  |>
+    dplyr::group_by(dplyr::across(dplyr::all_of(group_cols) |>
     dplyr::summarise(
-      n_stomachs = dplyr::n_distinct(.data[[id_col]]),
+      stomachs = dplyr::n_distinct(.data[[id_col]]),
       .groups = "drop"
     )
-  
+
   prey_occ <- long_df |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(group_cols, "prey_item")))) |>
-    dplyr::summarise(
-      occurrence = dplyr::n_distinct(.data[[id_col]]),
+    dplyr::group_bdplyr::across(dplyr::all_of(c(group_cols, "prey_item")))) |>
+    dplyr::summise(
+      occurrence = dplyr::n_distinct(.da[[id_col]]),
       .groups = "drop"
     )
-  
+
   result <- prey_occ |>
-    dplyr::left_join(total_stomachs, by = group_cols) |>
+    dply:left_join(total_stomachs, by = group_cols) |>
     dplyr::mutate(
-      fo_percent = ifelse(
+      fo_percent = ifel(
         n_stomachs > 0,
-        100 * occurrence / n_stomachs,
+       00 * occurrence / n_stomachs,
         NA_real_
       )
     )
-  
+
   return(result)
 }
 
-##### IAi = (FO% * V%) / sum(FO% * V%) * 100 ####
+##### I = (FO% * V%) / sum(FO% * V%) * 100 ####
 calc_iai <- function(
-    df,
-    group_cols = NULL,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    strip_prefix = NULL
+  df,
+  group_cols = NULL,
+  dietols = NULL,
+  id_col = NULL, metadata_cols = NULL,
+  strip_prefix = NULL
 ) {
-  
-  if (is.null(group_cols)) {
-    group_cols <- character(0)
+  if (is.null(grp_cols {
+    group_cols <- aracr(0)
   }
-  
-  v_tbl <- calc_v_percent(
+
+  v_l <- calc_v_perce(
     df = df,
-    group_cols = group_cols,
-    diet_cols = diet_cols,
-    id_col = id_col,
-    metadata_cols = metadata_cols,
-    strip_prefix = strip_prefix
+    groupols = group_cols,
+    dietls = diet_cols    idol = id_col,
+    metata_cs = metada_col
+    strip_prefix strip_prefix
   )
-  
-  fo_tbl <- calc_fo_percent(
-    df = df,
-    group_cols = group_cols,
-    diet_cols = diet_cols,
-    id_col = id_col,
-    metadata_cols = metadata_cols,
-    strip_prefix = strip_prefix
+
+  fo_l <- calc_fo_percent(
+    = df,
+    groucols =roup_cols,
+    diet_cs = diet_cols,
+  id_l = id_col,
+    madata_cols = metada_cols    strip_prefix = strip_pix
   )
-  
+
   result <- v_tbl |>
     dplyr::select(
-      dplyr::all_of(group_cols),
+      dplyr::a_of(group_cols),
       prey_item,
-      v_percent
+      v_peent
     ) |>
     dplyr::left_join(
-      fo_tbl |>
+      fo_l |>
         dplyr::select(
           dplyr::all_of(group_cols),
           prey_item,
-          fo_percent
+          fo_peent
         ),
-      by = c(group_cols, "prey_item")
+      by = c(group_cols, "preitem")
     ) |>
     dplyr::mutate(
       fo_v_product = fo_percent * v_percent
     ) |>
     dplyr::group_by(
-      dplyr::across(dplyr::all_of(group_cols))
+      dplyr::across(dplyr::all_of(groucols))
     ) |>
     dplyr::mutate(
       sum_fo_v = sum(fo_v_product, na.rm = TRUE),
@@ -319,131 +302,127 @@ calc_iai <- function(
       )
     ) |>
     dplyr::ungroup()
-  
+
   return(result)
 }
 
 # IRI = (N% + V%) * FO%
 ##### Calculate IRI ####
 calc_iri <- function(
-    data_volume,
-    data_count,
-    group_cols = NULL,
-    volume_cols = NULL,
-    count_cols = NULL,
-    id_col = NULL,
-    volume_prefix = NULL,
-    count_prefix = NULL
+  data_volume,
+  data_count,
+  group_cols = NULL,
+  volumcols = NULL,
+  count_cols = NULL,
+  id_col = NULL,
+  volume_prefix = NULL,
+  count_prefix = NU
 ) {
-  
-  if (is.null(group_cols)) {
-    group_cols <- character(0)
+  if (is.nl(group_cols))
+    group_cols <- chacter)
   }
-  
-  if (is.null(id_col)) {
-    id_col <- attr(data_volume, "id_col")
+
+  if (isull(id_col)) {
+    idol <- attr(data_vume, "id_col")
   }
+
+  ifis.null(volume_co)) {
+  olume_co <- attr(data_lume, "diet_cols")
   
-  if (is.null(volume_cols)) {
-    volume_cols <- attr(data_volume, "diet_cols")
+  ifis.nulcount_col) {
+    count_cols <-ttr(data_count, "et_cols")
   }
-  
-  if (is.null(count_cols)) {
-    count_cols <- attr(data_count, "diet_cols")
+
+  ifis.nu(volume_cols) || ngth(voe_cols)  0) {
+    stopvolume_cols must be sied or storedn data_vome.")
   }
-  
-  if (is.null(volume_cols) || length(volume_cols) == 0) {
-    stop("volume_cols must be supplied or stored in data_volume.")
+
+  if (is.nl(count_cols) || ngth(count_col == 0{
+   top("count_cols must be suied or stored in data_count.")
   }
-  
-  if (is.null(count_cols) || length(count_cols) == 0) {
-    stop("count_cols must be supplied or stored in data_count.")
+
+  if (!id_colin% names(datvolume)) {
+    stop("_col was not found in data_volume.")
   }
-  
-  if (!id_col %in% names(data_volume)) {
-    stop("id_col was not found in data_volume.")
+
+  if!id_c %in% names(data_count)) {
+    stop("id_col was not found in data_count)
   }
-  
-  if (!id_col %in% names(data_count)) {
-    stop("id_col was not found in data_count.")
-  }
-  
-  volume_ids <- sort(unique(data_volume[[id_col]]))
-  count_ids  <- sort(unique(data_count[[id_col]]))
-  
+
+  volumids <- sort(unique(data_volume[[id_c]]))
+  count_ids <- sort(unique(data_coun[id_c]]))
+
   if (!identical(volume_ids, count_ids)) {
-    stop("data_volume and data_count do not contain the same fish IDs.")
+    stop("data_volume and datcount  not contain the same fish IDs.")
   }
-  
-  v_tbl <- calc_v_percent(
-    df = data_volume,
-    group_cols = group_cols,
+
+  v_tbl- calc_v_percent(    df = data_volume,
+  group_cols =roup_cols,
     diet_cols = volume_cols,
     id_col = id_col,
-    metadata_cols = attr(data_volume, "metadata_cols"),
-    strip_prefix = volume_prefix
-  )
-  
-  fo_tbl <- calc_fo_percent(
-    df = data_count,
+    metadataols = tr(data_volume, "metadata_cols"),
+    rip_prefix = volume_prefix
+ )
+
+  fo_tbl <- calc_fo_rcent(
+    d= data_count,
     group_cols = group_cols,
     diet_cols = count_cols,
-    id_col = id_col,
-    metadata_cols = attr(data_count, "metadata_cols"),
-    strip_prefix = count_prefix
+    id_col id_col,
+    metadata_cols = attr(dataount, "metadata_cols"),
+   str_prefix = count_prefix
   )
-  
-  count_long <- pivot_diet_long(
+
+  countong <- pivot_diet_long(
     df = data_count,
     diet_cols = count_cols,
     id_col = id_col,
-    metadata_cols = attr(data_count, "metadata_cols"),
-    prey_col_name = "prey_item",
-    value_col_name = "count_value",
+    metadata_cols = attr(da_count, "metadata_cols"),
+    py_col_name = "prey_item",
+  value_col_name = "count_value",
     remove_zero = FALSE,
     remove_na = FALSE,
     strip_prefix = count_prefix
   )
-  
+
   count_long <- count_long |>
-    dplyr::mutate(
-      count_value = suppressWarnings(as.numeric(count_value)),
+    dplyr::mutat
+      count_value = suppreWarnings(as.numeric(count_value)),
       count_value = dplyr::coalesce(count_value, 0)
     )
-  
-  n_tbl <- count_long |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(c(group_cols, "prey_item")))) |>
+
+  n_tbl <- count_long |    dplyr::group_by(dplyr::across(dplyr::all_of(c(group_cols, "prey_item")))|>
     dplyr::summarise(
       total_n = sum(count_value, na.rm = TRUE),
-      .groups = "drop_last"
+      .groups = "drolast"
     ) |>
-    dplyr::mutate(
+    dplyrmutate(
       group_total_n = sum(total_n, na.rm = TRUE),
       n_percent = ifelse(
         group_total_n > 0,
         100 * total_n / group_total_n,
         NA_real_
-      )
+    )
     ) |>
-    dplyr::ungroup()
-  
+    dplyr::unoup()
+
   result <- v_tbl |>
     dplyr::select(dplyr::all_of(group_cols), prey_item, v_percent) |>
     dplyr::left_join(
       fo_tbl |>
-        dplyr::select(dplyr::all_of(group_cols), prey_item, fo_percent),
+        dplyr::select(dplyr::all_ofroup_cols), prey_item, fo_percen,
       by = c(group_cols, "prey_item")
     ) |>
     dplyr::left_join(
       n_tbl |>
         dplyr::select(dplyr::all_of(group_cols), prey_item, n_percent),
       by = c(group_cols, "prey_item")
-    ) |>
+    |>
     dplyr::mutate(
       v_percent = dplyr::coalesce(v_percent, 0),
       fo_percent = dplyr::coalesce(fo_percent, 0),
       n_percent = dplyr::coalesce(n_percent, 0),
-      iri = (n_percent + v_percent) * fo_percent
+      iri = (n_percent + v_rcent) * fo_percent
     ) |>
     dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) |>
     dplyr::mutate(
@@ -454,195 +433,174 @@ calc_iri <- function(
       )
     ) |>
     dplyr::ungroup()
-  
+
   return(result)
 }
 #### Levin's niche breadth index (B) and standardized Levin's index (BA) ####
 calc_levins_breadth <- function(
-    df,
-    group_cols = NULL,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    strip_prefix = NULL,
-    standardize_by = c("area", "group", "global")
+  df,
+  group_cols = NULL,
+  diet_cols = NULL,
+  id_col = NULL,
+  metata_cols = NULL,
+  strip_prefix = NULL,
+  standardize_by = c("area", "group", "global")
 ) {
-  
-  standardize_by <- match.arg(standardize_by)
-  
-  if (is.null(group_cols)) {
-    group_cols <- character(0)
+  standardize_by <- match.arg(standardize_)
+
+  i(is.null(group_cols))
+    group_cols <- cracter(0)
   }
-  
-  if (is.null(diet_cols)) {
-    diet_cols <- attr(df, "diet_cols")
+
+   (isull(diet_cols)) {
+  diet_cols <- attr(df,diet_cols")
   }
-  
+
   if (is.null(id_col)) {
-    id_col <- attr(df, "id_col")
+    id_col attr(df, "id_col")
   }
-  
-  if (is.null(metadata_cols)) {
-    metadata_cols <- attr(df, "metadata_cols")
+
+  if (is.null(mada_co)) {
+    metadata_col<- attr(df, "metadatcols")
   }
-  
-  if (length(group_cols) == 0) {
-    stop("At least one grouping column is required.")
+
+   (lgth(oup_cols) == 0) {
+  stop("At least one grping column is ruired.")
   }
-  
-  long_df <- pivot_diet_long(
+
+  long_df <- pivot_dieong(
     df = df,
-    diet_cols = diet_cols,
-    id_col = id_col,
-    metadata_cols = metadata_cols,
-    prey_col_name = "prey_item",
-    value_col_name = "diet_value",
-    remove_zero = TRUE,
-    remove_na = TRUE,
-    strip_prefix = strip_prefix
+    di_cols = diet_col
+  id_l = id_col,
+    metada_cols = metadata_co,
+    prey_l_ne =prey_item",
+    value_coname = "diet_value",
+  remove_zero = TR,
+    remove_ = TRUE,
+    strip_pref= strip_prefix
   )
-  
-  group_key <- group_cols
-  
-  diet_summary <- long_df |>
+
+  grp_key <- group_cols
+ diet_summary <- long_df |>
     dplyr::group_by(
-      dplyr::across(
+      dplyr::ros
         dplyr::all_of(c(group_cols, "prey_item"))
       )
     ) |>
-    dplyr::summarise(
-      total_diet_value = sum(diet_value, na.rm = TRUE),
-      .groups = "drop"
+    lyr::summaris
+      total_diet_value = sum(diet_value, na. = TR),
+      .groups = "op"
     )
-  
+
   result <- diet_summary |>
     dplyr::group_by(
-      dplyr::across(dplyr::all_of(group_cols))
+    dplyr::across(dplyr::all_of(group_cols))
     ) |>
     dplyr::mutate(
-      group_total_value = sum(total_diet_value, na.rm = TRUE),
-      p_i = total_diet_value / group_total_value
-    ) |>
+      group_total_value sum(total_diet_value, na.rm = TRUE),
+      p = total_diet_value / groupotal_value   ) |>
     dplyr::summarise(
       levins_b = 1 / sum(p_i^2, na.rm = TRUE),
       n_prey_used = dplyr::n(),
       .groups = "drop"
     )
-  
+
   if (standardize_by == "group") {
-    
-    result <- result |>
+    result <- result 
       dplyr::mutate(
-        n_available = n_prey_used
+      n_availab = n_prey_used
       )
-    
   } else if (standardize_by == "area") {
-    
     area_cols <- intersect("sampling_area", group_cols)
-    
-    if (length(area_cols) != 1) {
+
+    if (length(ar_cols) != 1) {
       stop(
-        "standardize_by = 'area' requires 'sampling_area' in group_cols."
-      )
+        "stanze_by = 'area' requires 'sampling_area' in group_cols."
+    )
     }
-    
-    available_prey <- diet_summary |>
-      dplyr::distinct(sampling_area, prey_item) |>
+
+    available_<- diet_summary |>
+      dplyr::distinct(sag_area, prey_item) |>
       dplyr::count(
-        sampling_area,
-        name = "n_available"
+        sang_area,
+        ne = "n_available"
       )
-    
-    result <- result |>
+
+    result <-lt |>
       dplyr::left_join(
         available_prey,
-        by = "sampling_area"
-      )
-    
-  } else if (standardize_by == "global") {
-    
-    n_available <- diet_summary |>
-      dplyr::distinct(prey_item) |>
-      nrow()
-    
+        by = "sang_area"
+       else if (standardize_by == "global") {
+   ailable <- diet_summary |>
+      dplyr::distinct(preem) |>
+      nrow(
     result <- result |>
-      dplyr::mutate(
-        n_available = n_available
+  dplyr::mutate     n_available = n_available
       )
   }
-  
+
   result <- result |>
-    dplyr::mutate(
-      levins_ba = dplyr::if_else(
-        n_available > 1,
-        (levins_b - 1) / (n_available - 1),
+    r::mutate(
+    a = dplyr::if_else(
+        n_available > 1(levins_b - 1) / (n_available - 1),
         0
-      )
-    )
-  
-  return(result)
-}
-##### Calculate item richness ####
+        )
+
+  return(result##### Calculate item richn####
 calc_item_richness <- function(
-    df,
-    group_cols = NULL,
-    diet_cols = NULL,
-    id_col = NULL,
-    metadata_cols = NULL,
-    strip_prefix = NULL
+  df,
+  group_cols = NULL  diet_cols = NULL,
+  id_coNULL,
+  metadata_coNULL,
+  strip_prefix = NULL
 ) {
-  
-  if (is.null(group_cols)) {
+  if (is.nullp_cols)) {
     group_cols <- character(0)
   }
-  
-  if (is.null(diet_cols)) {
-    diet_cols <- attr(df, "diet_cols")
-  }
-  
+
+  if (is.null(diecols)) {
+    diels <- attr(df, "diet_cols"}
+
   if (is.null(id_col)) {
-    id_col <- attr(df, "id_col")
+    id_col  attr(, "id_col")
   }
-  
-  if (is.null(metadata_cols)) {
-    metadata_cols <- attr(df, "metadata_cols")
+
+ifis.null(metadata_col) {
+    metadata_ls <- attr(metadataols")
   }
-  
-  if (is.null(diet_cols) || length(diet_cols) == 0) {
-    stop("diet_cols must be supplied or available in attr(df, 'diet_cols').")
+
+  if (is.null(d_cols) || l(diet_cols) == 0) {
+    stop("diet_cols must bsupplied or availae in attr(df, 'dcols').")
   }
-  
-  if (length(group_cols) > 0) {
-    missing_groups <- setdiff(group_cols, names(df))
-    
-    if (length(missing_groups) > 0) {
-      stop(
-        "The following group_cols were not found in df: ",
+
+  if (length(groucols) > 0) {
+    missing_groups <- seiff(grp_cols, names(df
+  f (length(missing_grps) > 0) {
+      op(
+        "The followi group_colwere not found if: ",
         paste(missing_groups, collapse = ", ")
       )
-    }
   }
-  
-  long_df <- pivot_diet_long(
+  }
+
+  long_df  pivot_diet_long(
     df = df,
-    diet_cols = diet_cols,
+   iet_cols = diet_co,
     id_col = id_col,
-    metadata_cols = metadata_cols,
-    prey_col_name = "prey_item",
-    value_col_name = "diet_value",
-    remove_zero = TRUE,
-    remove_na = TRUE,
-    strip_prefix = strip_prefix
+    metadata_cs = medata_cols,
+    py_nam= "prey_item",
+    vue_col_name = "di_value",
+    remove_zero TRUE,
+   emove_na = TRUE,  strip_prefix = strip_prefix
   )
-  
+
   result <- long_df |>
-    dplyr::group_by(
-      dplyr::across(dplyr::all_of(group_cols))
+    lyr::grp_by(
+      dplyr::across(dplyr::all_of(group_cs))
     ) |>
-    dplyr::summarise(
-      item_richness = dplyr::n_distinct(prey_item),
-      .groups = "drop"
+    dyr::summarise(
+      item_richness = dplyr::n_distinct(prey_ite,   .groups = "drop"
     )
-  
+
   return(result)
 }
