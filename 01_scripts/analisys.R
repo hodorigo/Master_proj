@@ -3,7 +3,7 @@
 
 #install.packages(c("renv", "here"))
 #renv::init()
-## to make sure you have the correct version of R and packages, run the following command:
+## to make sure you have the correct version of R and R packages, run the following command:
 #renv::restore()
 library(dplyr)
 library(here)
